@@ -11,7 +11,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import SubscribeForm from "./components/SubscribeForm";
 import GameplayVideo from "./components/home/GameplayVideo";
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
+import App from "./App";
 import { subscribeWithMailerLite } from "./lib/mailerlite";
 
 beforeEach(() => {
@@ -141,34 +141,44 @@ it("loads the specified video on click and retains the Shorts fallback", () => {
   );
 });
 
-it("retains home anchors, article links, a single signup and no version numbers", () => {
+it.each(["/", "/unknown-page"])("shows one static handheld and one signup when opening %s", (path) => {
+  vi.stubGlobal("scrollTo", vi.fn());
   const { container } = render(
-    <MemoryRouter>
-      <Navbar />
-      <Home />
+    <MemoryRouter initialEntries={[path]}>
+      <App />
     </MemoryRouter>
   );
-  for (const anchor of ["console", "games", "notes", "contact"]) {
-    expect(
-      screen
-        .getByRole("link", {
-          name: {
-            console: "Console",
-            games: "Play",
-            notes: "Devlog",
-            contact: "Contact",
-          }[anchor],
-        })
-        .getAttribute("href")
-    ).toBe("#" + anchor);
-  }
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Easing-Point"
+  );
+  expect(container.querySelectorAll("figure")).toHaveLength(1);
+  expect(container.querySelector("#console img")?.getAttribute("src")).toBe(
+    "/assets/ep-landing/ep/front-render.webp"
+  );
+  expect(
+    container.querySelector(
+      'img[src="/assets/ep-landing/farm/farm-preview.webp"]'
+    )
+  ).toBeTruthy();
+  expect(container.querySelector("iframe, video")).toBeNull();
+  expect(
+    screen.queryByRole("navigation", { name: "Primary navigation" })
+  ).toBeNull();
   expect(container.querySelectorAll("form").length).toBe(1);
-  expect(container.textContent).not.toMatch(/\b[12]\.0\b/);
+  expect(screen.getAllByRole("textbox", { name: "Email address" })).toHaveLength(
+    1
+  );
   expect(
     screen
-      .getByRole("link", { name: /Exploring Spatial Interaction/i })
-      .getAttribute("href")
-  ).toBe("/devlog/2026-07-03");
+      .getByRole("region", { name: "Subscribe for Kickstarter early-bird offers" })
+      .contains(screen.getByRole("button", { name: "Notify me" }))
+  ).toBe(true);
+  expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Discord" }).getAttribute("href")).toBe(
+    "https://discord.gg/s8bqAQeaXa"
+  );
 });
 
 it("opens the mobile menu, traps Tab and restores focus on Escape", async () => {
@@ -197,21 +207,25 @@ it("opens the mobile menu, traps Tab and restores focus on Escape", async () => 
   expect(document.activeElement).toBe(toggle);
 });
 
-it("scrolls the home Play navigation to the demo", async () => {
-  const { container } = render(
-    <MemoryRouter>
+it("returns from an article to the homepage signup", async () => {
+  function RouteProbe() {
+    const location = useLocation();
+    return (
+      <output aria-label="Current route">
+        {location.pathname + location.hash}
+      </output>
+    );
+  }
+  render(
+    <MemoryRouter initialEntries={["/devlog/2026-07-03"]}>
       <Navbar />
-      <Home />
+      <RouteProbe />
     </MemoryRouter>
   );
-  const demo = container.querySelector<HTMLElement>("#games")!;
-  demo.scrollIntoView = vi.fn();
-  fireEvent.click(screen.getByRole("link", { name: "Play" }));
+  fireEvent.click(screen.getByRole("link", { name: /Launch updates/ }));
   await waitFor(() =>
-    expect(demo.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" })
+    expect(screen.getByLabelText("Current route").textContent).toBe("/#updates")
   );
-  expect(window.location.hash).toBe("#games");
-  window.history.replaceState(null, "", "/");
 });
 
 it("returns from a devlog article to the home Console anchor", async () => {

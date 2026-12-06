@@ -1,0 +1,250 @@
+@font-face {
+  font-family: "EP Space Grotesk";
+  src: url("/assets/ep-landing/space-grotesk.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 700;
+}
+
+@font-face {
+  font-family: "EP Archivo";
+  src: url("/assets/ep-landing/archivo.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 900;
+}
+
+/* Namespaced adaptation of EP_Landing_Codex_Handoff/dist/styles.css. */
+.ep-handoff-home {
+  color-scheme: light;
+  --ep-handoff-yellow: #ffd338;
+  --ep-handoff-blue: #2438df;
+  --ep-handoff-blue-dark: #192aad;
+  --ep-handoff-ink: #171922;
+  --ep-handoff-paper: #fffdf6;
+  --ep-handoff-display: "EP Space Grotesk", Arial, sans-serif;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  background: var(--ep-handoff-yellow);
+  color: var(--ep-handoff-ink);
+  font: 400 1rem/1.5 "EP Archivo", Arial, sans-serif;
+}
+
+.ep-handoff-home,
+.ep-handoff-home *,
+.ep-handoff-home *::before,
+.ep-handoff-home *::after {
+  box-sizing: border-box;
+}
+
+.ep-handoff-home :is(h1, h2, p, figure) {
+  margin: 0;
+}
+
+.ep-handoff-home img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.ep-handoff-home a {
+  color: inherit;
+}
+
+.ep-handoff-home :is(button, input) {
+  font: inherit;
+}
+
+.ep-handoff-home :focus-visible {
+  outline: 3px solid var(--ep-handoff-blue-dark);
+  outline-offset: 4px;
+}
+
+.ep-handoff-home::selection,
+.ep-handoff-home ::selection {
+  color: var(--ep-handoff-paper);
+  background: var(--ep-handoff-blue-dark);
+}
+
+.ep-handoff-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: clamp(1.2rem, 3vh, 2rem);
+  width: min(100% - 2rem, 69rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4.5vh, 3.5rem);
+  text-align: center;
+}
+
+.ep-handoff-copy h1 {
+  font: 700 clamp(2.85rem, 9.3vw, 6.2rem)/.97 var(--ep-handoff-display);
+  letter-spacing: -.075em;
+}
+
+.ep-handoff-copy h1 span {
+  color: var(--ep-handoff-blue-dark);
+}
+
+.ep-handoff-copy p {
+  max-width: 32rem;
+  margin: .7rem auto 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  text-wrap: pretty;
+}
+
+.ep-handoff-handheld {
+  position: relative;
+  width: min(100%, 56rem, 103svh);
+  filter: drop-shadow(0 .75rem 1rem #19273538);
+}
+
+.ep-handoff-handheld > img {
+  width: 100%;
+}
+
+/* Original LCD opening and pixel-art scaling from the supplied render. */
+.ep-handoff-screen {
+  position: absolute;
+  inset: 18.7% 15.72% 16.28% 36.38%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1.7% / 2.7%;
+  background: #0c1016;
+}
+
+.ep-handoff-screen img {
+  width: auto;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.ep-handoff-signup {
+  width: min(100%, 25rem);
+}
+
+.ep-handoff-signup h2 {
+  display: block;
+  margin-bottom: .45rem;
+  font-size: .95rem;
+  font-weight: 730;
+}
+
+.ep-handoff-signup .ep-subscribe-form {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: .4rem;
+}
+
+.ep-handoff-signup :is(.ep-subscribe-input, .ep-subscribe-button) {
+  min-height: 3rem;
+  height: auto;
+  padding: .58rem .85rem;
+  border: 1px solid var(--ep-handoff-ink);
+  border-radius: .25rem;
+  font: inherit;
+  font-size: 1rem;
+  transition: none;
+}
+
+.ep-handoff-signup .ep-subscribe-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  background: var(--ep-handoff-paper);
+  color: var(--ep-handoff-ink);
+}
+
+.ep-handoff-signup .ep-subscribe-input::placeholder {
+  color: #5c5852;
+  opacity: 1;
+}
+
+.ep-handoff-signup .ep-subscribe-input[aria-invalid="true"] {
+  border-color: #a51b33;
+}
+
+.ep-handoff-signup .ep-subscribe-button {
+  min-width: 0;
+  background: var(--ep-handoff-blue);
+  color: var(--ep-handoff-paper);
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ep-handoff-signup .ep-subscribe-button:hover:not(:disabled) {
+  background: var(--ep-handoff-blue-dark);
+}
+
+.ep-handoff-signup .ep-subscribe-button:disabled {
+  cursor: wait;
+  opacity: .67;
+}
+
+.ep-handoff-signup :is(.ep-subscribe-input, .ep-subscribe-button):focus-visible {
+  outline: 3px solid var(--ep-handoff-blue-dark);
+  outline-offset: 4px;
+}
+
+.ep-handoff-signup :is(.ep-subscribe-success, .ep-subscribe-error, .ep-subscribe-helper) {
+  margin-top: .5rem;
+  color: var(--ep-handoff-blue-dark);
+  font-size: .9rem;
+  font-weight: 670;
+  line-height: 1.5;
+}
+
+.ep-handoff-signup .ep-subscribe-success {
+  display: block;
+  min-height: 0;
+}
+
+.ep-handoff-signup .ep-subscribe-success svg {
+  display: none;
+}
+
+.ep-handoff-signup .ep-subscribe-error {
+  color: #8e1831;
+}
+
+.ep-handoff-footer {
+  border-top: 1px solid var(--ep-handoff-ink);
+  background: var(--ep-handoff-ink);
+  color: var(--ep-handoff-paper);
+}
+
+.ep-handoff-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+  width: min(100% - 2rem, 69rem);
+  margin-inline: auto;
+  padding-block: 1rem;
+  font-size: .9rem;
+}
+
+.ep-handoff-footer nav {
+  display: flex;
+  gap: 1.3rem;
+}
+
+.ep-handoff-footer a {
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.ep-handoff-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+
+.ep-handoff-footer :focus-visible {
+  outline-color: var(--ep-handoff-yellow);
+}

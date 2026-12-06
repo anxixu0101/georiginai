@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router";
+import { Navigate, Outlet, Routes, Route } from "react-router";
 import Layout from "@/components/Layout";
 import Home from "@/pages/Home";
 
@@ -9,22 +9,28 @@ const Post = lazy(() => import("@/pages/Post"));
 
 export default function App() {
   return (
-    <Layout>
-      <Suspense
-        fallback={
-          <p role="status" className="px-6 py-24 text-center">
-            Loading…
-          </p>
+    <Routes>
+      <Route
+        element={
+          <Layout>
+            <Suspense
+              fallback={
+                <p role="status" className="px-6 py-24 text-center">
+                  Loading…
+                </p>
+              }
+            >
+              <Outlet />
+            </Suspense>
+          </Layout>
         }
       >
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/games" element={<Games />} />
-          <Route path="/devlog" element={<Devlog />} />
-          <Route path="/devlog/:slug" element={<Post />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
-      </Suspense>
-    </Layout>
+        <Route path="/" element={<Home />} />
+        <Route path="/games" element={<Games />} />
+        <Route path="/devlog" element={<Devlog />} />
+        <Route path="/devlog/:slug" element={<Post />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

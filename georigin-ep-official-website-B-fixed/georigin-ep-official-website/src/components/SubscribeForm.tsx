@@ -10,7 +10,7 @@ export interface SubscribeFormProps {
   microcopy?: string;
   idPrefix?: string;
   buttonLabel?: string;
-  appearance?: "default" | "navy";
+  appearance?: "default" | "navy" | "handoff";
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -91,7 +91,7 @@ export default function SubscribeForm({
               inputMode="email"
               required
               placeholder={
-                appearance === "navy" ? "Your email address" : "you@example.com"
+                appearance === "default" ? "you@example.com" : "Your email address"
               }
               value={email}
               readOnly={state === "submitting"}

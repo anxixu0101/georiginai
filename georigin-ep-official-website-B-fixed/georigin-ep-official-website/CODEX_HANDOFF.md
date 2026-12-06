@@ -1,4 +1,10 @@
-# EP 官网 B 方案：交接给 VSCode Codex
+# EP 官网交接
+
+## 当前版本（2026-12-06）
+
+首页已按 `EP_Landing_Codex_Handoff/dist/` 改为明黄色背景、居中静态 EP、Alto 溪湾农场画面、简短介绍及一个 MailerLite 订阅入口；复用包内图片、字体和布局。订阅标题为 “Subscribe for Kickstarter early-bird offers”，页脚右侧仅保留 Discord。桌面与手机模拟视口已实际检查，用户已确认上线。按现有流程 push 到 `master` 后由 GitHub Actions 自动部署至 `https://georiginai.com/`；实际部署结果以对应 Actions 运行及正式域名检查为准。实现和验证范围以 `docs/HOMEPAGE_IMPLEMENTATION.md`、`docs/LOCAL_PREVIEW.md` 为准。
+
+以下为此前 B 方案的历史记录，其首页视觉与验收状态已由上述当前版本替代。
 
 ## 最新首页需求已实现
 

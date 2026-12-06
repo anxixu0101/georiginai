@@ -1,34 +1,37 @@
-# 本地预览与验收记录
+﻿# 本地预览与验收记录
 
-2026-10-11，本次范围按用户回复限定为本地预览。
+2026-12-06：首页已按 `EP_Landing_Codex_Handoff/dist/` 成品接入现有工程。以下记录本地验收范围；用户随后确认上线，沿用 `master` push 触发 GitHub Pages 自动部署至 `https://georiginai.com/` 的流程。
 
 ## 打开网站
 
-双击项目外层目录的 `预览网站.cmd`，然后在浏览器打开终端打印的 Local 地址。默认是 http://127.0.0.1:3000/；若端口已被占用，以终端实际输出为准。保留终端窗口，Ctrl+C 停止服务。
+当前开发服务：http://127.0.0.1:3000/ 。已在 Chrome 中打开。
 
-也可以在 PowerShell 执行：
+再次启动时，可双击外层目录的 `预览网站.cmd`，或在项目目录执行：
 
 ```powershell
-cd "E:\几何原点\公司官网\georigin-ep-official-website-B-fixed\georigin-ep-official-website"
-npm.cmd ci --no-audit --no-fund
-npm.cmd run dev -- --host 127.0.0.1
+npm.cmd run dev -- --host 127.0.0.1 --port 3000
 ```
 
-本次依赖已经安装，后续启动可跳过 `npm.cmd ci`。使用 `npm.cmd` 避免当前 PowerShell 的 npm.ps1 执行策略错误。本地前端预览不需要填写生产环境密钥。不要直接双击 index.html。
+依赖已经安装。使用 `npm.cmd` 避免当前 PowerShell 的 npm.ps1 执行策略错误。以终端实际 Local 地址为准，保留服务进程；Ctrl+C 停止。不要直接双击 index.html。本地前端预览无需生产环境密钥。
 
-## 已验证
+## 浏览器检查
 
-- Node v24.16.0，依赖安装成功。
-- `npm.cmd run check` 通过。
-- `npm.cmd run build` 通过，输出 dist/public 和 dist/boot.js。构建有 Browserslist 数据陈旧及大于 500 kB 的前端包提示，不影响构建成功。
-- Vite 开发服务启动成功。
-- HTTP 检查：首页、/games、/devlog、/devlog/2026-07-03 均返回 200 和 HTML；两张首页主要图片返回 200 和正确图片类型。此检查不证明 React 页面已在浏览器正确渲染。
-- 已阅读交接文件、设计参考图及导航、响应式样式、锚点滚动、视频和订阅代码，保留现有 B 方案及 MailerLite 接入。
+通过 Windows 上的 Chrome 设备工具栏实际检查了以下视口；手机尺寸为浏览器模拟，未使用手机真机。
 
-## 尚未完成的浏览器验收
+| 视口 | 结果 |
+| --- | --- |
+| 1440 × 900 | 明黄背景、标题、单台静态 EP 和订阅框居中，页脚正常 |
+| 768 × 1024 | 机身等比缩放，屏幕画面保持贴合，表单对齐 |
+| 390 × 844 | 标题和介绍换行正常，机身完整，邮箱与按钮可见 |
+| 320 × 568 | 窄屏机身、屏幕、表单和页脚正常，未见横向溢出 |
 
-当前自动化工具返回空浏览器列表，无可用浏览器会话，因此没有截图验收，也没有验证 1440 / 1024 / 768 / 390 / 320 px 的实际布局、横向溢出、菜单焦点循环、图标动画或减少动画设置。源码检查和 HTTP 成功不能替代这些验收。
+320px 窄屏点击空邮箱提交后，页面正确显示无效邮箱提示，未发送订阅。检查后已恢复正常桌面预览。
 
-可在浏览器 F12 的设备工具栏分别设置以上宽度，检查产品说明、Kickstarter 状态、唯一订阅入口、视频、2.0 图、日志及页脚。手机菜单需检查 Escape 关闭、Tab 与 Shift+Tab 循环，以及日志页返回首页锚点。YouTube 声音与全屏还需 Safari/iOS 和 Chrome/Android 真机测试。
+## 工程检查与订阅范围
 
-本次未提交真实邮箱、未验证 MailerLite 后台及邮件链路、未部署正式官网、未检查 Plausible 后台。用户已明确本次只需本地预览。
+- `npm.cmd run check`、`npm.cmd test`、`npm.cmd run build` 通过；构建输出 `dist/public` 与 `dist/boot.js`。
+- 首页 HTTP 返回 200；包内机身图、农场图、本地字体和字体许可文件逐项校验哈希，与源文件一致。
+- 订阅复用原 `SubscribeForm` → `src/lib/mailerlite.ts` → `index.html` 隐藏表单及 MailerLite 官方脚本，沿用原账号、表单地址、字段和成功回调。
+- 自动化测试验证邮箱校验、等待回调、成功、失败重试和超时，均为本地模拟，不发送真实订阅。
+- 未提交真实邮箱，未验收 MailerLite 后台收件、分组或确认邮件；未检查 Plausible 后台。
+- 本地验收阶段未推送或部署；实际上线结果以随后对应的 GitHub Actions 运行及正式域名检查为准。
