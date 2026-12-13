@@ -1,5 +1,5 @@
 import devServer from "@hono/vite-dev-server"
-import { cpSync, readFileSync } from "node:fs"
+import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "path"
 const __dirname = import.meta.dirname
@@ -40,7 +40,18 @@ const sunnyHome: Plugin = {
     return html.replace("</body>", `${template}\n<script defer src="/site.js"></script>\n</body>`)
   },
   writeBundle({ dir }) {
-    if (dir) cpSync(home, dir, { recursive: true })
+    if (!dir) return
+    cpSync(home, dir, { recursive: true })
+
+    // GitHub Pages serves directory indexes with HTTP 200 on direct visits.
+    // Keep 404.html for unknown routes and reuse its built React entry.
+    const articles = readdirSync(path.join(__dirname, "src/content/posts"))
+      .filter(file => !file.startsWith(".") && file.endsWith(".md"))
+      .map(file => path.join("devlog", path.basename(file, ".md")))
+    for (const route of ["games", "devlog", ...articles]) {
+      mkdirSync(path.join(dir, route), { recursive: true })
+      copyFileSync(path.join(dir, "404.html"), path.join(dir, route, "index.html"))
+    }
   },
 }
 
