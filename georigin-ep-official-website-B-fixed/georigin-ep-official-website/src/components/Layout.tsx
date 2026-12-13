@@ -7,10 +7,8 @@ import Footer from "@/components/Footer";
 import { setLenisInstance } from "@/lib/lenis";
 import "@/styles/landing.css";
 
-/** The handoff homepage owns its layout; other pages retain the shared chrome. */
 export default function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const isHome = pathname === "/";
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -23,7 +21,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     const configure = () => {
       cancelAnimationFrame(raf);
       lenis?.destroy();
-      lenis = isHome || media.matches ? null : new Lenis({ lerp: 0.09 });
+      lenis = media.matches ? null : new Lenis({ lerp: 0.09 });
       setLenisInstance(lenis);
       if (lenis) raf = requestAnimationFrame(loop);
     };
@@ -35,14 +33,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       lenis?.destroy();
       setLenisInstance(null);
     };
-  }, [isHome]);
+  }, []);
 
   // Reset scroll on route change (hash scrolling is handled by pages).
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-
-  if (isHome) return <>{children}</>;
 
   return (
     <div className="min-h-[100dvh] bg-ep-base text-ep-ink">

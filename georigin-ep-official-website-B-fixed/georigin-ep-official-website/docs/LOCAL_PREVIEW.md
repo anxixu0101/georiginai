@@ -1,6 +1,14 @@
 ﻿# 本地预览与验收记录
 
-2026-12-06：首页已按 `EP_Landing_Codex_Handoff/dist/` 成品接入现有工程。以下记录本地验收范围；用户随后确认上线，沿用 `master` push 触发 GitHub Pages 自动部署至 `https://georiginai.com/` 的流程。
+## Sunny 01 · 2026-12-13
+
+在此工程目录中执行 `npm.cmd run dev -- --host 127.0.0.1` 或双击上级目录的 `预览网站.cmd`。默认进入 [完整官网](http://127.0.0.1:3000/)，可打开 [桌面与手机对照页](http://127.0.0.1:3000/docs/preview.html) 对比首页、卡带、视频及页脚。对照页仅限开发服务，端口以终端实际输出为准。
+
+在 Chrome 中检查 1440 × 900 和 390 × 844 两个视口。手机尺寸为浏览器模拟。首屏可用拨杆、TOP、左右方向键及空格接管。卡带支持点击、放大、切换和 Esc 退出。检查 `/#signup` 时可用 `preview@example.com` 测试本地提示。正式订阅、确认邮件及统计入账需在正式环境验证。
+
+工程检查使用 `npm.cmd run check`、`npm.cmd test` 和 `npm.cmd run build`。另在仓库的 `EP-Sunny-01-VSCode/EP-Sunny-01` 目录运行 `npm.cmd test`，检查资源、四款试玩、长短按、恢复时序及减少动态效果。构建后 `npm.cmd run preview -- --host 127.0.0.1` 可检查 `dist/public`。
+
+## 2026-12-06 旧版记录
 
 ## 打开网站
 

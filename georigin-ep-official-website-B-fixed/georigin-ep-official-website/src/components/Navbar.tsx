@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { ComponentType, MouseEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { getLenis, scrollToAnchor } from "@/lib/lenis";
+import { Link, useLocation } from "react-router";
+import { getLenis } from "@/lib/lenis";
 
 /* ------------------------------------------------------------------ */
 /* Custom 20x20 inline SVG nav icons — static at rest, animate on     */
@@ -135,73 +134,6 @@ function PencilIcon() {
   );
 }
 
-function HandshakeIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g className="ep-icon-hand-left">
-        <path
-          d="M2.5 13.5 L6.5 6.5 L9.5 8.5 L7 14 Z"
-          fill="var(--ep-nav-icon-surface, #fff)"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-      </g>
-      <g className="ep-icon-hand-right">
-        <path
-          d="M17.5 13.5 L13.5 6.5 L10.5 8.5 L13 14 Z"
-          fill="var(--ep-nav-icon-surface, #fff)"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-      </g>
-      <path
-        className="ep-icon-spark"
-        d="M10 1.8 l1 2.1 2.1.8 -2.1.8 -1 2.1 -1 -2.1 -2.1 -.8 2.1 -.8 z"
-        fill="#FFD21F"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-type NavKey = "console" | "games" | "notes" | "contact";
-
-const NAV_ITEMS: { key: NavKey; label: string; icon: ComponentType }[] = [
-  { key: "console", label: "Console", icon: JoystickIcon },
-  { key: "games", label: "Play", icon: RadarIcon },
-  { key: "notes", label: "Devlog", icon: PencilIcon },
-  { key: "contact", label: "Contact", icon: HandshakeIcon },
-];
-
-const ROUTES: Record<NavKey, { homeAnchor: string; href: string }> = {
-  console: { homeAnchor: "#console", href: "/#console" },
-  games: { homeAnchor: "#games", href: "/games" },
-  notes: { homeAnchor: "#notes", href: "/devlog" },
-  contact: { homeAnchor: "#contact", href: "/#contact" },
-};
-
-function isModifiedClick(event: MouseEvent<HTMLAnchorElement>) {
-  return (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  );
-}
-
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -209,8 +141,6 @@ export default function Navbar() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const previousLocationKey = useRef(location.key);
-  const navigate = useNavigate();
-  const isHome = location.pathname === "/";
 
   // Closing also covers navigation triggered outside this component.
   useEffect(() => {
@@ -302,59 +232,43 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const goTo =
-    (homeAnchor: string, href: string) =>
-    (event: MouseEvent<HTMLAnchorElement>) => {
-      if (isModifiedClick(event)) return;
-      event.preventDefault();
-      setOpen(false);
-      // Wait for the menu to close before moving the page underneath it.
-      window.requestAnimationFrame(() => {
-        if (isHome) {
-          getLenis()?.start();
-          scrollToAnchor(homeAnchor);
-          window.history.replaceState(window.history.state, "", homeAnchor);
-        } else {
-          navigate(href);
-        }
-      });
-    };
-
-  const go = (key: NavKey) => goTo(ROUTES[key].homeAnchor, ROUTES[key].href);
+  const closeMenu = () => setOpen(false);
+  const navLinks = (
+    <>
+      <a href="/" onClick={closeMenu} className="ep-nav-item ep-nav-link">
+        <JoystickIcon />
+        <span>Console</span>
+      </a>
+      <Link to="/games" onClick={closeMenu} className="ep-nav-item ep-nav-link">
+        <RadarIcon />
+        <span>Play</span>
+      </Link>
+      <Link to="/devlog" onClick={closeMenu} className="ep-nav-item ep-nav-link">
+        <PencilIcon />
+        <span>Devlog</span>
+      </Link>
+      <a href="/#signup" onClick={closeMenu} className="ep-nav-update">
+        Launch updates ↗
+      </a>
+    </>
+  );
 
   return (
     <>
-      <header className={`ep-navbar${isHome ? " ep-navbar--dark" : ""}`}>
+      <header className="ep-navbar">
         <div className="ep-nav-inner">
-          <Link
-            to="/"
+          <a
+            href="/"
             className="ep-wordmark"
             aria-label="Easing-Point home"
-            onClick={() => setOpen(false)}
+            onClick={closeMenu}
           >
             <span className="ep-wordmark-dot" aria-hidden="true" />
             <span>Easing-Point</span>
-          </Link>
+          </a>
 
           <nav className="ep-nav-links" aria-label="Primary navigation">
-            {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
-              <a
-                key={key}
-                href={isHome ? ROUTES[key].homeAnchor : ROUTES[key].href}
-                onClick={go(key)}
-                className="ep-nav-item ep-nav-link"
-              >
-                <Icon />
-                <span>{label}</span>
-              </a>
-            ))}
-            <a
-              href={isHome ? "#updates" : "/#updates"}
-              onClick={goTo("#updates", "/#updates")}
-              className="ep-nav-update"
-            >
-              Launch updates ↗
-            </a>
+            {navLinks}
           </nav>
 
           <button
@@ -388,29 +302,10 @@ export default function Navbar() {
         <nav
           ref={menuRef}
           id={menuId}
-          className={`ep-nav-overlay${isHome ? " ep-nav-overlay--dark" : ""}`}
+          className="ep-nav-overlay"
           aria-label="Mobile navigation"
         >
-          <div className="ep-mobile-links">
-            {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
-              <a
-                key={key}
-                href={isHome ? ROUTES[key].homeAnchor : ROUTES[key].href}
-                onClick={go(key)}
-                className="ep-nav-item ep-nav-link"
-              >
-                <Icon />
-                <span>{label}</span>
-              </a>
-            ))}
-            <a
-              href={isHome ? "#updates" : "/#updates"}
-              onClick={goTo("#updates", "/#updates")}
-              className="ep-nav-update"
-            >
-              Launch updates ↗
-            </a>
-          </div>
+          <div className="ep-mobile-links">{navLinks}</div>
         </nav>
       )}
     </>

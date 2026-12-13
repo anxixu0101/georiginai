@@ -1,6 +1,14 @@
 # EP 官网交接
 
-## 当前版本（2026-12-06）
+## 当前版本（2026-12-13，Sunny 01）
+
+首页源文件位于仓库的 `EP-Sunny-01-VSCode/EP-Sunny-01/dist/`。直接修改该目录，保留相对资源路径、字体许可及脚本顺序。Vite 开发服务器直接读取这些文件，构建时将其复制到工程的 `dist/public/`。保留 Sunny 包和原工程的相对位置。旧版本基线为 `3e20e93`。
+
+首页与子页均移除 Contact，首页页脚保留 Discord 和返回顶部。首屏从 Alto 沿街行走开始，可切换三个卡带试玩。查看 [本地预览说明](docs/LOCAL_PREVIEW.md) 和 [Sunny 对接文档](../../EP-Sunny-01-VSCode/EP-Sunny-01/docs/HANDOFF.md)。
+
+`404.html` 是 React 子页的独立入口，处理游戏库、开发日志及文章。Pages 使用 Vite 产出的 `404.html`。Vite 把同一份 MailerLite 模板和 `site.js` 加载到子页，订阅与 Plausible 只在正式域名启用。推送到 `master` 后，GitHub Actions 运行 Sunny 测试、构建并部署到 https://georiginai.com/ 。
+
+## 历史版本（2026-12-06）
 
 首页已按 `EP_Landing_Codex_Handoff/dist/` 改为明黄色背景、居中静态 EP、Alto 溪湾农场画面、简短介绍及一个 MailerLite 订阅入口；复用包内图片、字体和布局。订阅标题为 “Subscribe for Kickstarter early-bird offers”，页脚右侧仅保留 Discord。桌面与手机模拟视口已实际检查，用户已确认上线。按现有流程 push 到 `master` 后由 GitHub Actions 自动部署至 `https://georiginai.com/`；实际部署结果以对应 Actions 运行及正式域名检查为准。实现和验证范围以 `docs/HOMEPAGE_IMPLEMENTATION.md`、`docs/LOCAL_PREVIEW.md` 为准。
 

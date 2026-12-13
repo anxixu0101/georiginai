@@ -7,11 +7,12 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter } from "react-router";
 import SubscribeForm from "./components/SubscribeForm";
 import GameplayVideo from "./components/home/GameplayVideo";
 import Navbar from "./components/Navbar";
-import App from "./App";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { subscribeWithMailerLite } from "./lib/mailerlite";
 
 beforeEach(() => {
@@ -141,44 +142,41 @@ it("loads the specified video on click and retains the Shorts fallback", () => {
   );
 });
 
-it.each(["/", "/unknown-page"])("shows one static handheld and one signup when opening %s", (path) => {
-  vi.stubGlobal("scrollTo", vi.fn());
-  const { container } = render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-  expect(screen.getAllByRole("main")).toHaveLength(1);
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-    "Easing-Point"
-  );
-  expect(container.querySelectorAll("figure")).toHaveLength(1);
-  expect(container.querySelector("#console img")?.getAttribute("src")).toBe(
-    "/assets/ep-landing/ep/front-render.webp"
-  );
-  expect(
-    container.querySelector(
-      'img[src="/assets/ep-landing/farm/farm-preview.webp"]'
-    )
-  ).toBeTruthy();
-  expect(container.querySelector("iframe, video")).toBeNull();
-  expect(
-    screen.queryByRole("navigation", { name: "Primary navigation" })
-  ).toBeNull();
-  expect(container.querySelectorAll("form").length).toBe(1);
-  expect(screen.getAllByRole("textbox", { name: "Email address" })).toHaveLength(
-    1
-  );
-  expect(
-    screen
-      .getByRole("region", { name: "Subscribe for Kickstarter early-bird offers" })
-      .contains(screen.getByRole("button", { name: "Notify me" }))
-  ).toBe(true);
-  expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
-  expect(screen.getAllByRole("link")).toHaveLength(1);
-  expect(screen.getByRole("link", { name: "Discord" }).getAttribute("href")).toBe(
-    "https://discord.gg/s8bqAQeaXa"
-  );
+it("renders the Sunny homepage with a single local-only signup and no Contact link", () => {
+  const dir = path.resolve("../../EP-Sunny-01-VSCode/EP-Sunny-01/dist");
+  const source = (file: string) => readFileSync(path.join(dir, file), "utf8");
+  const html = new DOMParser().parseFromString(source("index.html"), "text/html");
+  document.body.innerHTML = html.body.innerHTML;
+  try {
+    new Function(source("page.js"))();
+    new Function(source("site.js"))();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Easing-Point" })).toBeTruthy();
+    expect(document.querySelectorAll(".hero canvas")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-reel]")).toHaveLength(4);
+    expect(document.querySelectorAll("#games .pick")).toHaveLength(3);
+    expect(document.querySelectorAll("form")).toHaveLength(1);
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(screen.queryByText("Contact")).toBeNull();
+    expect(screen.getByText("Discord").getAttribute("href")).toBe("https://discord.gg/s8bqAQeaXa");
+    expect(document.querySelector("#demo a")?.getAttribute("href")).toContain("BEP0GLvBCOI");
+    expect(document.querySelector("#mlb2-35246848")).toBeNull();
+    const form = document.querySelector("form")!;
+    fireEvent.submit(form);
+    expect(screen.getByText("Enter a valid email address.")).toBeTruthy();
+    fireEvent.input(screen.getByRole("textbox"), { target: { value: "test@example.com" } });
+    fireEvent.submit(form);
+    expect(screen.getByText(/Preview complete/)).toBeTruthy();
+  } finally {
+    document.body.replaceChildren();
+  }
+});
+
+it("uses preview mode on the React pages too", () => {
+  render(<SubscribeForm />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "test@example.com" } });
+  fireEvent.click(screen.getByRole("button"));
+  expect(screen.getByText(/Preview complete/)).toBeTruthy();
 });
 
 it("opens the mobile menu, traps Tab and restores focus on Escape", async () => {
@@ -207,44 +205,13 @@ it("opens the mobile menu, traps Tab and restores focus on Escape", async () => 
   expect(document.activeElement).toBe(toggle);
 });
 
-it("returns from an article to the homepage signup", async () => {
-  function RouteProbe() {
-    const location = useLocation();
-    return (
-      <output aria-label="Current route">
-        {location.pathname + location.hash}
-      </output>
-    );
-  }
+it("links from articles to the separate homepage and its signup form", () => {
   render(
     <MemoryRouter initialEntries={["/devlog/2026-07-03"]}>
       <Navbar />
-      <RouteProbe />
     </MemoryRouter>
   );
-  fireEvent.click(screen.getByRole("link", { name: /Launch updates/ }));
-  await waitFor(() =>
-    expect(screen.getByLabelText("Current route").textContent).toBe("/#updates")
-  );
-});
-
-it("returns from a devlog article to the home Console anchor", async () => {
-  function RouteProbe() {
-    const location = useLocation();
-    return (
-      <output aria-label="Current route">
-        {location.pathname + location.hash}
-      </output>
-    );
-  }
-  render(
-    <MemoryRouter initialEntries={["/devlog/2026-07-03"]}>
-      <Navbar />
-      <RouteProbe />
-    </MemoryRouter>
-  );
-  fireEvent.click(screen.getByRole("link", { name: "Console" }));
-  await waitFor(() =>
-    expect(screen.getByLabelText("Current route").textContent).toBe("/#console")
-  );
+  expect(screen.getByRole("link", { name: /Launch updates/ }).getAttribute("href")).toBe("/#signup");
+  expect(screen.getByRole("link", { name: "Console" }).getAttribute("href")).toBe("/");
+  expect(screen.queryByText("Contact")).toBeNull();
 });

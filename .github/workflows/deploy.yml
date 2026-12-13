@@ -33,14 +33,14 @@ jobs:
         working-directory: georigin-ep-official-website-B-fixed/georigin-ep-official-website
         run: npm ci
 
+      - name: Check Sunny homepage and game assets
+        working-directory: EP-Sunny-01-VSCode/EP-Sunny-01
+        run: npm test
+
+      # Vite outputs Sunny as index.html and the React routes as 404.html.
       - name: Build static site (frontend only)
         working-directory: georigin-ep-official-website-B-fixed/georigin-ep-official-website
         run: npx vite build
-
-      # GitHub Pages has no history-API fallback; serving index.html as
-      # 404.html keeps deep links like /devlog/2026-07-03 working.
-      - name: Add SPA fallback
-        run: cp georigin-ep-official-website-B-fixed/georigin-ep-official-website/dist/public/index.html georigin-ep-official-website-B-fixed/georigin-ep-official-website/dist/public/404.html
 
       - uses: actions/configure-pages@v5
 

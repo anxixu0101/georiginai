@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { motion } from 'framer-motion'
@@ -240,12 +239,12 @@ export default function Games() {
               hardware — one big knob, one little square screen.
             </p>
             <div data-reveal-item className="mt-8">
-              <Link
-                to="/#console"
+              <a
+                href="/"
                 className="inline-flex h-14 items-center justify-center gap-2 rounded-[14px] border border-ep-line bg-white px-7 font-archivo text-[15px] font-extrabold text-ep-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ep-ink"
               >
                 SEE THE CONSOLE →
-              </Link>
+              </a>
             </div>
           </Reveal>
         </div>

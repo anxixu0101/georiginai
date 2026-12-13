@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Link, useLocation } from "react-router";
 import { SOCIALS } from "@/lib/site";
 
 function DiscordIcon() {
@@ -87,39 +86,6 @@ const SOCIAL_ITEMS = [
 ];
 
 export default function Footer() {
-  const { pathname } = useLocation();
-
-  if (pathname === "/") {
-    return (
-      <footer id="contact" className="ep-home-footer">
-        <div className="ep-landing-container ep-footer-inner">
-          <Link to="/" className="ep-footer-name ep-wordmark">
-            <span className="ep-wordmark-dot" aria-hidden="true" />
-            Easing-Point <span className="sr-only">by GeOrigin</span>
-          </Link>
-          <nav
-            className="ep-footer-links"
-            aria-label="Contact and social links"
-          >
-            <span className="ep-footer-contact">Contact</span>
-            <span className="ep-footer-copyright">© Easing-Point 2026</span>
-            {SOCIAL_ITEMS.map(({ label, href, icon: Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-              >
-                <Icon />
-              </a>
-            ))}
-          </nav>
-        </div>
-      </footer>
-    );
-  }
-
   return (
     <footer className="bg-ep-footer text-white">
       <div className="mx-auto flex max-w-ep flex-col items-center justify-between gap-6 px-6 py-10 md:flex-row lg:px-16">

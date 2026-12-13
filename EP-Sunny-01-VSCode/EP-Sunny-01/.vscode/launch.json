@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "EP 01 · 本地预览",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tools/preview.cjs",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "serverReadyAction": {
+        "pattern": "Preview (http://127\\.0\\.0\\.1:[0-9]+/)",
+        "action": "openExternally"
+      }
+    }
+  ]
+}

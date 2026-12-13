@@ -1,11 +1,17 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Outlet, Routes, Route } from "react-router";
+import { lazy, Suspense, useEffect } from "react";
+import { Outlet, Routes, Route } from "react-router";
 import Layout from "@/components/Layout";
-import Home from "@/pages/Home";
 
 const Games = lazy(() => import("@/pages/Games"));
 const Devlog = lazy(() => import("@/pages/Devlog"));
 const Post = lazy(() => import("@/pages/Post"));
+
+function ReturnHome() {
+  useEffect(() => {
+    window.location.replace("/");
+  }, []);
+  return <a href="/">GeOrigin home</a>;
+}
 
 export default function App() {
   return (
@@ -25,12 +31,11 @@ export default function App() {
           </Layout>
         }
       >
-        <Route path="/" element={<Home />} />
         <Route path="/games" element={<Games />} />
         <Route path="/devlog" element={<Devlog />} />
         <Route path="/devlog/:slug" element={<Post />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<ReturnHome />} />
     </Routes>
   );
 }

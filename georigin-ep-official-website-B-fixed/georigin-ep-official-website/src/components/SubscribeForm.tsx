@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { subscribeWithMailerLite } from "@/lib/mailerlite";
 
-export type SubscribeState = "idle" | "submitting" | "success" | "error";
+export type SubscribeState = "idle" | "submitting" | "success" | "error" | "preview";
 
 export interface SubscribeFormProps {
   /** Defaults to the original MailerLite bridge; override only for local tests. */
@@ -36,6 +36,11 @@ export default function SubscribeForm({
     if (!EMAIL_RE.test(email.trim())) {
       setErrorMsg("Please enter a valid email address.");
       setState("error");
+      return;
+    }
+    if (!onSubscribe && !["georiginai.com", "www.georiginai.com"].includes(location.hostname)) {
+      setEmail("");
+      setState("preview");
       return;
     }
     setState("submitting");
@@ -101,7 +106,7 @@ export default function SubscribeForm({
               }
               onChange={event => {
                 setEmail(event.target.value);
-                if (state === "error") {
+                if (state === "error" || state === "preview") {
                   setState("idle");
                   setErrorMsg("");
                 }
@@ -117,6 +122,11 @@ export default function SubscribeForm({
             </button>
           </form>
           <div role="status" aria-live="polite">
+            {state === "preview" && (
+              <p className="ep-subscribe-helper">
+                Preview complete. Live signup is on georiginai.com.
+              </p>
+            )}
             {state === "submitting" && (
               <span className="sr-only">Submitting your email address.</span>
             )}

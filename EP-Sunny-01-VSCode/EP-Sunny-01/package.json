@@ -1,0 +1,12 @@
+{
+  "name": "easing-point-sunny-01",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GeOrigin · Easing-Point · Sunny side",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node tools/preview.cjs",
+    "start": "node tools/preview.cjs",
+    "test": "node tools/check.cjs && node tools/playable-check.cjs && node tools/controls-check.cjs"
+  }
+}

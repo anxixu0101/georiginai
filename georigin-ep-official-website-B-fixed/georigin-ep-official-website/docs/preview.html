@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GeOrigin · 官网双屏预览</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; padding: 3vw; background: #ecebe6; color: #1a1a16; font: 16px/1.5 system-ui, sans-serif }
+    main { max-width: 1880px; margin: auto }
+    header, nav, .views, figure div { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+    header { flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid #cccac2 }
+    strong { font-size: 22px; letter-spacing: -.04em }
+    a { text-decoration: none; color: inherit }
+    a:hover, a[aria-current] { text-decoration: underline; text-underline-offset: .35em }
+    nav { gap: 22px; flex-wrap: wrap; font-size: 15px }
+    .views { gap: 2.3%; align-items: start }
+    figure { width: 76.9%; margin: 22px 0 0 }
+    figure + figure { width: 20.8% }
+    figure div { font-size: 14px; margin-bottom: 12px; flex-wrap: wrap; gap: 2px }
+    output { color: #73736d; font-variant-numeric: tabular-nums }
+    iframe { display: block; border: 0; background: white; transform-origin: top left }
+    section { box-shadow: 0 8px 25px #16181212; overflow: hidden; border-radius: 8px }
+    @media(max-width: 800px) {
+      .views { display: block }
+      figure, figure + figure { width: 100% }
+      figure + figure { max-width: 390px; margin-inline: auto }
+      nav { gap: 12px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>GeOrigin · 官网预览</strong>
+      <nav>
+        <a href="?">首页</a>
+        <a href="?view=games">游戏卡带</a>
+        <a href="?view=demo">实机视频</a>
+        <a href="?view=signup">订阅与页脚</a>
+        <a href="/">打开官网 ↗</a>
+      </nav>
+    </header>
+    <div class="views">
+      <figure>
+        <div>桌面 <output>1440 × 900</output></div>
+        <section><iframe title="桌面预览" width="1440" height="900"></iframe></section>
+      </figure>
+      <figure>
+        <div>手机 <output>390 × 844</output></div>
+        <section><iframe title="手机预览" width="390" height="844"></iframe></section>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const view = new URLSearchParams(location.search).get('view');
+    const views = ['games', 'demo', 'signup'];
+    const selected = views.includes(view) ? view : 'top';
+    document.querySelectorAll('nav a')[views.indexOf(selected) + 1].setAttribute('aria-current', 'page');
+    for (const frame of document.querySelectorAll('iframe')) {
+      const slot = frame.parentElement;
+      new ResizeObserver(() => {
+        const scale = slot.clientWidth / frame.width;
+        frame.style.transform = 'scale(' + scale + ')';
+        slot.style.height = (frame.height * scale) + 'px';
+      }).observe(slot);
+      frame.addEventListener('load', async () => {
+        const doc = frame.contentDocument;
+        await doc.fonts.ready;
+        const root = doc.documentElement;
+        if (root.scrollWidth > root.clientWidth) {
+          slot.previousElementSibling.querySelector('output').textContent += ' · 内容超宽';
+        }
+      });
+      frame.src = '/#' + selected;
+    }
+  </script>
+</body>
+</html>

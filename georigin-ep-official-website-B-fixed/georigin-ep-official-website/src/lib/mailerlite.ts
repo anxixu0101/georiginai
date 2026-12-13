@@ -2,7 +2,7 @@
  * MailerLite subscription bridge.
  *
  * The hidden MailerLite embed form, the official webforms script and the
- * global success callback all live in index.html (same account/form as the
+ * global success callback are shared with Sunny via site.js (same account/form as the
  * old static site: account 2012891, form 35246848). This module submits
  * through that real form — MailerLite's own script does the AJAX post and,
  * on success, its global callback dispatches the `ml:subscribed` DOM event
@@ -12,7 +12,16 @@
 const SUCCESS_EVENT = 'ml:subscribed'
 const TIMEOUT_MS = 12000
 
-export function subscribeWithMailerLite(email: string): Promise<void> {
+declare global {
+  interface Window {
+    epMailerReady?: Promise<boolean>
+  }
+}
+
+export async function subscribeWithMailerLite(email: string): Promise<void> {
+  if (window.epMailerReady && !(await window.epMailerReady)) {
+    throw new Error('MailerLite form is not available')
+  }
   return new Promise((resolve, reject) => {
     const root = document.getElementById('mlb2-35246848')
     const input = root?.querySelector<HTMLInputElement>('input[type="email"]')
